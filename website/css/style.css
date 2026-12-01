@@ -134,16 +134,20 @@ footer {
     color: var(--header-link-hover-color);
 }
 
-/* Git link stays naturally on the left */
+
 .gitlink {
     margin-left: 15px;
 }
 
-/* YouTube link is locked to the exact center */
+
 .ytlink {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
+}
+
+.searlink{
+    margin-left: auto;
 }
 
 .whynosudo,

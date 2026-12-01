@@ -19,6 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <a class="gitlink" href="https://github.com/Drediqq/la-kurssi" target="_blank"><i class="fa-brands fa-github"></i>Git</a>
             
             <a class="ytlink" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank">Nano enjoyer? Click here!</a>
+
+            <a class="searlink" href="/salainenhakukone/">salainenhakukone</a>
         </div>
     `;
 

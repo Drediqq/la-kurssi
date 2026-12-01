@@ -130,7 +130,9 @@ fi
 # nginx
 ####################################################################################################
 echo "=> updating enjinks..."
-sudo cp "$CFG_DIR/lakurssi.conf" /etc/nginx/sites-available/lakurssi
+sudo cp "$CFG_DIR/lakurssi.conf" /etc/nginx/sites-available/lakurssi \
+        "$REPO_DIR/chatapp/deploy/nginx/chatapp.conf" /etc/nginx/snippets/ \
+        "$CFG_DIR/salainenhakukone.conf" /etc/nginx/snippets/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo ln -sf /etc/nginx/sites-available/lakurssi /etc/nginx/sites-enabled/
 ####################################################################################################
