@@ -123,17 +123,43 @@ else
     sudo docker network create shared-network
 fi
 
-sudo docker compose up -d 
-sleep 10 # wait for mariadb to be up before trying to connect
+# wait for start
+####################################################################################################
+sudo docker compose up -d
+
+echo "=> waiting for mariadb ($CONTAINER_NAME)..."
+DEADLINE=$((SECONDS + 120))
+READY=0
+
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
+    if ! sudo docker inspect -f '{{.State.Running}}' "$CONTAINER_NAME" 2>/dev/null | grep -q true; then
+        echo ""
+        echo "!= container $CONTAINER_NAME is not running"
+        sudo docker logs "$CONTAINER_NAME" --tail 50
+        exit 1
+    fi
+
+    if sudo docker exec "$CONTAINER_NAME" mariadb-admin ping -h 127.0.0.1 -u"root" -p"$MYSQL_ROOT_PASSWORD" --silent 2>/dev/null; then
+        READY=1
+        break
+    fi
+
+    echo -n "."
+    sleep 1
+done
+
+if [ "$READY" -ne 1 ]; then
+    echo ""
+    echo "!= timed out waiting for mariadb"
+    sudo docker logs "$CONTAINER_NAME" --tail 50
+    exit 1
+fi
+
+echo ""
+echo "=> maria up"
 ####################################################################################################
 # init db
 ####################################################################################################
-echo "=> waiting for mariadb ($CONTAINER_NAME)..."
-until sudo docker exec "$CONTAINER_NAME" mariadb-admin ping -h"localhost" -u"root" -p"$MYSQL_ROOT_PASSWORD" --silent 2>/dev/null; do
-    echo -n "."
-    sleep 3
-done
-echo "=> maria up"
 
 if [ -f "init_db.sh" ]; then
     sudo chmod +x init_db.sh
@@ -144,8 +170,12 @@ sudo chmod 600 "$APP_DIR/.env"
 
 # week5 searxng container
 ####################################################################################################
-docker run -d --name searxng --restart unless-stopped -p 127.0.0.1:8080:8080 searxng/searxng:latest
-
+if sudo docker container inspect searxng >/dev/null 2>&1; then
+    echo "=! searxng container already exists"
+    sudo docker start searxng >/dev/null
+else
+    sudo docker run -d --name searxng --restart unless-stopped -p 127.0.0.1:8080:8080 searxng/searxng:latest
+fi
 
 ####################################################################################################
 echo "=> docker setup done for $ROLE"

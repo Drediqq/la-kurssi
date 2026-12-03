@@ -149,7 +149,11 @@ footer {
 .searlink{
     margin-left: auto;
 }
-
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
 .whynosudo,
 .whymulti {
     display: none;
