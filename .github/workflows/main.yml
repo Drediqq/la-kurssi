@@ -37,6 +37,8 @@ jobs:
             IdentityFile ~/.ssh/deploy_key 
             IdentitiesOnly yes 
           EOF
+      - name: Valmistele palvelimen deploy-hakemisto
+        run: ssh cpouta 'sudo install -d /opt/lakurssi && sudo install -d -o "$(id -un)" -g "$(id -gn)" /opt/lakurssi/deploy'
       - name: Kopioi koodi palvelimelle (rsync)
         run: |
           rsync -az --delete --chmod=D755,F644 \
