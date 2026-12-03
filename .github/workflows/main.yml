@@ -8,6 +8,7 @@ jobs:
     env:
       HOST: ${{ secrets.CPOUTA_HOST }}
       SSH_USER: ${{ secrets.CPOUTA_USER }}
+      PUBLIC_URL: ${{ vars.CPOUTA_PUBLIC_URL || 'https://srv007.dyn.oulu.net' }}
     environment: production
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     name: Deploy cPoutaan
@@ -39,19 +40,20 @@ jobs:
       - name: Kopioi koodi palvelimelle (rsync)
         run: |
           rsync -az --delete --chmod=D755,F644 \
-           --exclude '.git' --exclude '.github' --exclude '__pycache__' \
-           --exclude '.pytest_cache' --exclude '.ruff_cache' --exclude 'REVISION' \
-           ./chatapp/ cpouta:/opt/chatapp/app/
-      - name: Aja deploy-skripti
-        run: ssh cpouta "bash /opt/chatapp/app/scripts/deploy.sh ${{ github.sha }}"
+           --exclude '.git' --exclude '.github' --exclude 'trash' \
+           --exclude '.env' --exclude 'REVISION' --exclude '__pycache__' \
+           --exclude '.pytest_cache' --exclude '.ruff_cache' --exclude '.venv' \
+           ./ cpouta:/opt/lakurssi/deploy/
+      - name: Deploy koko projekti palvelimella
+        run: ssh cpouta "bash /opt/lakurssi/deploy/scripts/deploy-project.sh '${{ github.sha }}'"
       - name: Julkinen savutesti
         run: |
-          # Koko ketju: Nginx -> snippet /week5/ -> soketti -> Gunicorn -> Flask
-          curl -fsS --retry 5 --retry-delay 3 "http://$HOST/week5/health" | grep -qx "${{ github.sha }}"
-          curl -fsS "http://$HOST/week5/" | grep -q 'id="chat-form"'
+          # HOST is the SSH destination; PUBLIC_URL is the canonical HTTPS site.
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC_URL/week5/health" | grep -qx "${{ github.sha }}"
+          curl --location --fail --silent --show-error "$PUBLIC_URL/week5/" | grep -q 'id="chat-form"'
           # Staattiset tiedostot alipolusta (Nginx alias)
-          curl -fsS -o /dev/null "http://$HOST/week5/static/week5.js"
-          echo "Sovellus vastaa osoitteessa http://$HOST/week5/"
+          curl --location --fail --silent --show-error -o /dev/null "$PUBLIC_URL/week5/static/week5.js"
+          echo "Sovellus vastaa osoitteessa $PUBLIC_URL/week5/"
       - name: cPouta koneen muisti ja cpu
         run: |
           ssh cpouta "free -h && lscpu"
@@ -77,7 +79,7 @@ jobs:
       - name: Pytest
         run: pytest
       - name: Shell-skriptien syntaksitarkistus
-        run: bash -n scripts/*.sh
+        run: bash -n install.sh docker_install.sh scripts/*.sh chatapp/scripts/*.sh
 name: CI/CD
 'on':
   pull_request: null
