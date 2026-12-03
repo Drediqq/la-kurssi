@@ -13,43 +13,104 @@
 <body>
 
     <div class="content">
-        <h1>SSL setup and stuff</h1>
+        <h1>SSL and multiple sites in one vm</h1>
         <p>Week 6: Searing hurricanes with James</p>
 
         <section>
             <h1>Requested commands in an image</h1>
-            <code>docker ps | grep sear && docker stats | grep sear</code>
+            <p>I have multiple containers, so I made output a little neater.</p>
+            <code>
+                docker ps | grep -E "CONTAINER|sear" && 
+                docker stats --no-stream | grep -E "CONTAINER|sear"
+            </code>
             <a href="../images/sear.png">
                 <img src="../images/sear.png" alt="searxng docker stats">
             </a>
-
+            <p>
+                Salainenhakukone only runs in ip/salainenhakukone not in srv007.../salainenhakukone.
+                I assume this was the point.
+            </p>
+            <p>
+                <a href="http://195.148.20.114/salainenhakukone/">http://195.148.20.114/salainenhakukone/</a>
+            </p>
         </section>
-        
+
         <section>
             <h1>Links to various pages</h1>
+
             <p>
-                <p>All ip specific links now redirect to srv007..</p>
-                <a href="http://195.148.20.114/">http://195.148.20.114/</a>
+                All ip specific links now redirect to srv007 https address
             </p>
+            <a href="http://195.148.20.114/">http://195.148.20.114/</a>
+
+
             <p>
-                <p>Salainenhakukone only runs in ip/salainenhakukone  not in srv007.../salainenhakukone. I assume this was the point.</p>
-                <a href="http://195.148.20.114/salainenhakukone/">salainenhakukone</a>
+                If you really want, you can also connect to http address *¹
             </p>
+            <a href=http://srv007.dyn.oulu.net/week6> http://srv007.dyn.oulu.net/week6/ </a>
+
             <p>
-                <p>Another "site" running in same server</p>
-                <a href="http://fip-195-148-20-114.kaj.poutavm.fi">fip-195-148-20-114.kaj.poutavm.fi</a>
+                Another "site" running in same server
+            </p>
+            <a href="http://fip-195-148-20-114.kaj.poutavm.fi">fip-195-148-20-114.kaj.poutavm.fi</a>
+
+
+            <h2>Some extra info</h2>
+            <p>
+                *¹ I'm lazy so some header links are straight ip address links,
+                therefore if you connect to http page and click week5 for example,
+                it takes you to https page instead due to redirecting.
             </p>
         </section>
 
         <section>
+            <h1>Configurations</h1>
+            <p>
+                Redirection is handled by
+                <a href="">this file</a>
+            </p>
 
+            <p>
+                csc address (fip-....) was easy to add, I only had to make a <a href="">configuration file</a> for it.
+            </p>
 
+            <p>
+                Adding different root folders for each site is quite simple,
+                just change "root" part in configuration file
+                and make a folder with content to that specified root.
+                For example root /var/www/html < looks from this folder, now if I want to use say /var/www/kebab, Then
+                    in available sites, I add a page with root parameter set to /var/www/kebab very simple stuff. </p>
+
+                    <p>
+                        SSL was added with the insructions provided.
+                        I curled the copied files to correct folders,
+                        checked the permissions,
+                        then just added those locations to dynoulu
+                        <a href="">nginx config file.</a>
+                    </p>
         </section>
 
 
-
         <section>
-
+            <h1>Contradiction</h1>
+            <p>
+                Last two parts contradict eachother at the end of grading section<br>
+                <code>
+                    "(Tehtävä B) Palvelimella on kaksi DNS nimeä ja kummankin takaa löytyy sama web-sivu. 
+                    Tyyliin: https://srvXXX.dyn.oulu.net ja http://fip-86-50-168-120.kaj.poutavm.fi 
+                    antavat saman sivun +1p"
+                </code><br>
+                <code>
+                    "(Tehtävä B) Sama kuin edellä, 
+                    mutta kummankin DNS-nimen takaa löytyy erilainen web-sivu +1p"
+                </code>
+                Both should return same content and but not same content?
+            </p>
+            <p>
+                So I guess my answer here is,
+                either use same root folder on both setups
+                or don't depending on which you want to accomplish.
+            </p>
 
         </section>
 
@@ -57,7 +118,7 @@
         <section>
             <h1>A problem solved or a lesson learned</h1>
             <p>
-                TODO
+                I've never done https stuff before, useful to know stuff.
             </p>
             <p>
 
@@ -66,12 +127,11 @@
         <section>
             <h1>Image of James Bond</h1>
             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSh4ZEflmMxxMnaZx6s4rGhdiTfIy_RjfcH-vMBznqKVdcgHsFXyrWC6tw&s=10"
-                alt="replicator">
+                alt="James Bond">
         </section>
     </div>
 
     <script src="../js/scripts.js"></script>
-    <script src="../js/week4.js"></script>
 </body>
 
 </html>

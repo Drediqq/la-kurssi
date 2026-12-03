@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             <a class="ytlink" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank">Nano enjoyer? Click here!</a>
 
-            <a class="searlink" href="/salainenhakukone/">salainenhakukone</a>
+            <a class="searlink" href="http://195.148.20.114/salainenhakukone/">Secretsearchengine</a>
         </div>
     `;
 
