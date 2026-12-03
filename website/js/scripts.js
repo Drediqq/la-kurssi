@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <a href="/week3/">Week 3</a>
             <a href="http://195.148.23.228/week4/">Week 4</a>
             <a href="http://195.148.20.114/week5/">Week 5</a>
+            <a href="/week6/"> Week 6</a>
         </div>
     `;
     footer.innerHTML = `
@@ -19,6 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <a class="gitlink" href="https://github.com/Drediqq/la-kurssi" target="_blank"><i class="fa-brands fa-github"></i>Git</a>
             
             <a class="ytlink" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank">Nano enjoyer? Click here!</a>
+
+            <a class="searlink" href="http://195.148.20.114/salainenhakukone/">Secretsearchengine</a>
         </div>
     `;
 

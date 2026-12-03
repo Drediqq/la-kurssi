@@ -62,21 +62,26 @@ chmod +x "$SCR_DIR/"*
 # copy repo content
 ####################################################################################################
 echo "=> copying web content.."
-sudo mkdir -p /var/www/html/lakurssi
-sudo cp -r "$WEB_DIR/"* /var/www/html/lakurssi
+MAIN_WEB_DIR=/var/www/lakurssi
+sudo mkdir -p "$MAIN_WEB_DIR"
+sudo cp -r "$WEB_DIR/." "$MAIN_WEB_DIR"
+
+POUTA_DIR=/var/www/pouta
+sudo mkdir -p "$POUTA_DIR"
+sudo cp -r "$REPO_DIR/pouta/." "$POUTA_DIR"
 ####################################################################################################
 
 
 # script installation and automation
 ####################################################################################################
-read -p "?= install master scripts? [Y/n]: " -r INSTALL_BACKUP_SCRIPTS
-INSTALL_BACKUP_SCRIPTS=${INSTALL_BACKUP_SCRIPTS:-Y}
+read -p "?= install master/replica scripts? [m/r] defaults to skip : " -r INSTALL_BACKUP_SCRIPTS
+INSTALL_BACKUP_SCRIPTS=${INSTALL_BACKUP_SCRIPTS:-""}
 
 CRON_FILE="/etc/cron.d/lakurssi"
 CRON_CONTENT=$'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n'
 
 
-if [[ "$INSTALL_BACKUP_SCRIPTS" =~ ^[Yy]$ ]]; then
+if [[ "$INSTALL_BACKUP_SCRIPTS" =~ ^[Mm]$ ]]; then
     sudo cp \
     "$SCR_DIR/server_backup.sh" \
     "$SCR_DIR/db_backup.sh" \
@@ -88,7 +93,7 @@ if [[ "$INSTALL_BACKUP_SCRIPTS" =~ ^[Yy]$ ]]; then
     CRON_CONTENT+="0 * * * * root /usr/local/bin/db_backup.sh >/dev/null 2>&1"$'\n'
     CRON_CONTENT+="* * * * * root /usr/local/bin/week4_stats.sh >/dev/null 2>&1"$'\n'
     CRON_CONTENT+="* * * * * root /usr/local/bin/report.sh >/dev/null 2>&1"$'\n'
-else
+elif [[ "$INSTALL_BACKUP_SCRIPTS" =~ ^[Rr]$ ]]; then
     sudo cp \
     "$SCR_DIR/report.sh" \
     "$SCR_DIR/replica_report.sh" \
@@ -100,7 +105,8 @@ else
     CRON_CONTENT+="* * * * * root /usr/local/bin/remove_stale_backups.sh >/dev/null 2>&1"$'\n'
     mkdir -p $HOME/stats
     mkdir -p $HOME/backups/lakurssi
-    
+else
+    echo "!= skipped scripts"
 fi
 
 sudo chmod +x /usr/local/bin/*
@@ -130,7 +136,9 @@ fi
 # nginx
 ####################################################################################################
 echo "=> updating enjinks..."
-sudo cp "$CFG_DIR/lakurssi.conf" /etc/nginx/sites-available/lakurssi
+sudo cp -r "$CFG_DIR/lakurssi.conf" /etc/nginx/sites-available/lakurssi \
+        "$REPO_DIR/chatapp/deploy/nginx/chatapp.conf" /etc/nginx/snippets/ \
+        "$CFG_DIR/snippets/"* /etc/nginx/snippets/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo ln -sf /etc/nginx/sites-available/lakurssi /etc/nginx/sites-enabled/
 ####################################################################################################
