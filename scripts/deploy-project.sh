@@ -21,7 +21,6 @@ if ! command -v rsync >/dev/null 2>&1; then
     exit 1
 fi
 
-sudo -n -v
 sudo install -d /var/www/lakurssi /var/www/pouta /etc/nginx/snippets
 
 echo "=> Deploying static sites"
