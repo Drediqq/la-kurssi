@@ -62,8 +62,13 @@ chmod +x "$SCR_DIR/"*
 # copy repo content
 ####################################################################################################
 echo "=> copying web content.."
-sudo mkdir -p /var/www/html/lakurssi
-sudo cp -r "$WEB_DIR/"* /var/www/html/lakurssi
+MAIN_WEB_DIR=/var/www/lakurssi
+sudo mkdir -p "$MAIN_WEB_DIR"
+sudo cp -r "$WEB_DIR/." "$MAIN_WEB_DIR"
+
+POUTA_DIR=/var/www/pouta
+sudo mkdir -p "$POUTA_DIR"
+sudo cp -r "$REPO_DIR/pouta/." "$POUTA_DIR"
 ####################################################################################################
 
 
