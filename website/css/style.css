@@ -449,3 +449,18 @@ code {
   padding: 8px;
   font-size: 0.9rem;
 }
+
+article {
+    outline:auto;
+    outline-color: var(--very-dark-bg);
+    outline-style:dashed;
+    padding: 5px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+a:hover {
+    color: var(--header-link-hover-color);
+}
